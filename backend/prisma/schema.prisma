@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  name           String
+  passwordHash   String    @map("password_hash")
+  avatar         String?
+  savedRecipes   SavedRecipe[]
+  reviews        Review[]
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Recipe {
+  id           String       @id @default(uuid())
+  title        String
+  slug         String       @unique
+  description  String
+  image        String
+  videoUrl     String?      @map("video_url")
+  prepTime     Int          @map("prep_time")
+  cookTime     Int          @map("cook_time")
+  totalTime    Int          @map("total_time")
+  servings     Int
+  difficulty   Difficulty
+  cuisine      String
+  category     String
+  tags         String[]
+  ingredients  Json
+  steps        Json
+  nutrition    Json
+  authorId     String       @map("author_id")
+  rating       Float        @default(0)
+  reviewCount  Int          @default(0) @map("review_count")
+  savedBy      SavedRecipe[]
+  reviews      Review[]
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@index([cuisine])
+  @@index([category])
+  @@index([difficulty])
+  @@index([rating])
+  @@index([slug])
+  @@map("recipes")
+}
+
+model SavedRecipe {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  recipeId  String   @map("recipe_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, recipeId])
+  @@map("saved_recipes")
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String?
+  userId    String   @map("user_id")
+  recipeId  String   @map("recipe_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, recipeId])
+  @@map("reviews")
+}
+
+enum Difficulty {
+  Easy
+  Medium
+  Hard
+}

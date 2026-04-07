@@ -1,0 +1,13 @@
+aws_region     = "us-east-1"
+environment    = "production"
+project_name   = "tastecraft"
+domain_name    = "tastecraft.com"
+
+db_instance_class = "db.t3.micro"
+db_name           = "tastecraft"
+db_username       = "tastecraft_admin"
+db_password       = "CHANGE_ME_TO_STRONG_PASSWORD"
+
+ecs_task_cpu    = 256
+ecs_task_memory = 512
+ecs_desired_count = 2
